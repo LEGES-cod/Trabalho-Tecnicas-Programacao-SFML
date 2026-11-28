@@ -1,5 +1,5 @@
+
 #include "GerenciadorColisoes.h"
-#include "Demogorgon.h"
 #include "PlataformaEstatica.h"
 #include <cmath>
 
@@ -98,12 +98,7 @@ void GerenciadorColisoes::tratarColisoesJogsInimgs() {
             if (inimigo->estaVivo() &&
                 verificarColisao(jog, inimigo)) {
 
-                if (dynamic_cast<Demogorgon*>(inimigo)) {
-                    jog->iniciarDanoContinuo();
-                }
-                else {
-                    jog->receberDano(inimigo->getDano());
-                }
+                jog->receberDano(inimigo->getDano());
             }
         }
     }

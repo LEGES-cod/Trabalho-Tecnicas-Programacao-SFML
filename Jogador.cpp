@@ -1,3 +1,4 @@
+
 #include "Jogador.h"
 #include <iostream>
 #include <algorithm>
@@ -14,9 +15,6 @@ Jogador::Jogador(int id)
       tempoDisparo(0.35f),
       disparoSolicitado(false),
       direcao(1.f),
-      sangrando(false),
-      tempoDanoContinuo(0.f),
-      acumuladorCura(0.f),
       personagemCarregado(false) {}
 
 void Jogador::setPersonagem(int indice) {
@@ -83,8 +81,6 @@ void Jogador::executar() {
 
     float deltaTime = pGG ? pGG->getDeltaTime() : 0.016f;
     float dx = 0.f;
-
-    atualizarDanoContinuo(deltaTime);
 
     if (tempoInvencivel > 0.f)
         tempoInvencivel -= deltaTime;
@@ -190,49 +186,6 @@ void Jogador::receberDano(int dano) {
     }
 }
 
-void Jogador::iniciarDanoContinuo() {
-    if (vidas > 0) {
-        if (!sangrando) {
-            sangrando = true;
-            tempoDanoContinuo = 0.f;
-        }
-    }
-}
-
-void Jogador::atualizarDanoContinuo(float deltaTime) {
-    if (!sangrando || vidas <= 0) return;
-
-    tempoDanoContinuo += deltaTime;
-
-    const float intervaloDano = 0.6f;
-
-    while (tempoDanoContinuo >= intervaloDano && vidas > 0) {
-        tempoDanoContinuo -= intervaloDano;
-        vidas -= 1;
-
-        if (vidas < 0) {
-            vidas = 0;
-        }
-    }
-}
-
-void Jogador::curarGradualmente(float deltaTime) {
-    if (vidas <= 0) return;
-
-    sangrando = false;
-    tempoDanoContinuo = 0.f;
-
-    acumuladorCura += deltaTime;
-    const float intervaloCura = 0.9f;
-
-    if (acumuladorCura >= intervaloCura) {
-        acumuladorCura -= intervaloCura;
-
-        if (vidas < 100) {
-            vidas += 1;
-        }
-    }
-}
 
 void Jogador::adicionarPontos(int p) {
     pontos += p;

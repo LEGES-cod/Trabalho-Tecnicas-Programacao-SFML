@@ -9,6 +9,7 @@ private:
     bool texturaCarregada;
     short int danosidade;
     float tempoPulso;
+    float tempoVariante;
 
 public:
     EspinhosTentaculo(const sf::Vector2f& posicao);

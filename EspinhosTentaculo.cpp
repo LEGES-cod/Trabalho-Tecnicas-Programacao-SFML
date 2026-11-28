@@ -1,6 +1,6 @@
 #include "EspinhosTentaculo.h"
-#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 EspinhosTentaculo::EspinhosTentaculo(const sf::Vector2f& posicao)
     : Obstaculo(
@@ -11,15 +11,16 @@ EspinhosTentaculo::EspinhosTentaculo(const sf::Vector2f& posicao)
       ),
       texturaCarregada(false),
       danosidade(2),
-      tempoPulso(0.f) {
+      tempoPulso(0.f),
+      tempoVariante(0.f) {
 
     if (textura.loadFromFile("espinhos.png")) {
         textura.setSmooth(false);
         sprite.setTexture(textura);
 
         sf::Vector2u tam = textura.getSize();
+
         if (tam.x > 0 && tam.y > 0) {
-            // Mantem a largura visual de 68px e altura proporcional
             float escala = 68.f / static_cast<float>(tam.x);
             sprite.setScale(escala, escala);
             texturaCarregada = true;
@@ -29,25 +30,70 @@ EspinhosTentaculo::EspinhosTentaculo(const sf::Vector2f& posicao)
 
 void EspinhosTentaculo::executar() {
     float deltaTime = pGG ? pGG->getDeltaTime() : 0.016f;
+
     Obstaculo::executar();
 
+    // Chance de 1 em 1000 de deixar de causar dano
+    if (danoso && std::rand() % 1000 == 0) {
+        danoso = false;
+        tempoVariante = 0.f;
+    }
+
     tempoPulso += deltaTime * 4.f;
-    sf::Uint8 brilho = static_cast<sf::Uint8>(215 + 40 * std::sin(tempoPulso));
+
+    sf::Uint8 brilho = static_cast<sf::Uint8>(
+        215 + 40 * std::sin(tempoPulso)
+    );
+
+    float porcentagem = 0.f;
+
+    if (!danoso) {
+        tempoVariante += deltaTime;
+
+        // Mudanca para a cor rara (1,2 segundo)
+        if (tempoVariante < 1.2f) {
+            porcentagem = tempoVariante / 1.2f;
+        }
+
+        // Tempo que permanece azul (5 segundos)
+        else if (tempoVariante < 6.2f) {
+            porcentagem = 1.f;
+        }
+
+        // Mudanca de volta para a cor normal (1,2 segundo)
+        else if (tempoVariante < 7.4f) {
+            porcentagem = 1.f - (tempoVariante - 6.2f) / 1.2f;
+        }
+
+        // Volta a causar dano
+        else {
+            danoso = true;
+            tempoVariante = 0.f;
+            porcentagem = 0.f;
+        }
+    }
 
     if (texturaCarregada) {
-        sprite.setColor(sf::Color(255, brilho, brilho));
+        sprite.setColor(sf::Color(
+            static_cast<sf::Uint8>(255 + (80 - 255) * porcentagem),
+            static_cast<sf::Uint8>(brilho + (255 - brilho) * porcentagem),
+            static_cast<sf::Uint8>(brilho + (220 - brilho) * porcentagem)
+        ));
     }
     else {
-        corpo.setFillColor(sf::Color(brilho, 20, 40));
+        corpo.setFillColor(sf::Color(
+            static_cast<sf::Uint8>(brilho + (80 - brilho) * porcentagem),
+            static_cast<sf::Uint8>(20 + (255 - 20) * porcentagem),
+            static_cast<sf::Uint8>(40 + (220 - 40) * porcentagem)
+        ));
     }
 }
 
 void EspinhosTentaculo::obstacular(Jogador* pJog) {
-    if (!pJog) return;
+    if (!pJog || !danoso) return;
 
     if (pJog->getLimites().intersects(getLimites())) {
         pJog->receberDano(danosidade);
-        pJog->iniciarDanoContinuo();
     }
 }
 
@@ -61,7 +107,6 @@ void EspinhosTentaculo::desenhar() {
         float largura = img.width * sprite.getScale().x;
         float altura = img.height * sprite.getScale().y;
 
-        // Alinha a base dos tentaculos no chao e nas plataformas (+3.f compensa a margem inferior)
         sprite.setPosition(
             limites.left + (limites.width - largura) / 2.f,
             limites.top + limites.height - altura + 3.f
@@ -73,3 +118,6 @@ void EspinhosTentaculo::desenhar() {
         pGG->desenharElemento(corpo);
     }
 }
+
+
+

@@ -1,3 +1,4 @@
+
 #ifndef JOGADOR_H
 #define JOGADOR_H
 
@@ -19,10 +20,6 @@ private:
     float tempoDisparo;
     bool disparoSolicitado;
     float direcao;
-
-    bool sangrando;
-    float tempoDanoContinuo;
-    float acumuladorCura;
 
     sf::Texture texturaPersonagem;
     sf::Sprite spritePersonagem;
@@ -51,9 +48,6 @@ public:
     }
 
     void receberDano(int dano);
-    void iniciarDanoContinuo();
-    void atualizarDanoContinuo(float deltaTime);
-    void curarGradualmente(float deltaTime);
 
     void adicionarPontos(int p);
     int getPontos() const;
@@ -64,3 +58,4 @@ public:
 };
 
 #endif
+
