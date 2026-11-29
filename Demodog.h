@@ -17,6 +17,7 @@ private:
 
 public:
     explicit Demodog(const sf::Vector2f& posicao, Jogador* pJogador = nullptr);
+    ~Demodog() override = default;
 
     void executar() override;
     void desenhar() override;

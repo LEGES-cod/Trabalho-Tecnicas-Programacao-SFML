@@ -9,5 +9,6 @@ protected:
 
 public:
     FaseHawkins(bool carregando = false);
+    ~FaseHawkins() override = default;
 };
 #endif

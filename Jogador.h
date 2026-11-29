@@ -1,4 +1,3 @@
-
 #ifndef JOGADOR_H
 #define JOGADOR_H
 
@@ -27,6 +26,7 @@ private:
 
 public:
     Jogador(int id = 1);
+    ~Jogador() override = default;
 
     void executar() override;
     void desenhar() override;
@@ -58,4 +58,3 @@ public:
 };
 
 #endif
-

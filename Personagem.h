@@ -6,9 +6,12 @@ class Personagem : public Entidade {
 protected:
     float velocidade;
     int vidas;
+
 public:
     Personagem(const sf::Vector2f& posicao, const sf::Vector2f& tamanho,
                const sf::Color& cor, float velocidade, int vidas);
+    ~Personagem() override = default;
+
     int getVidas() const;
     void setVidas(int v) { vidas = v; }
     void perderVida();

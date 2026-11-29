@@ -19,6 +19,7 @@ public:
         const sf::Vector2f& posicao,
         Jogador* pJogador = nullptr
     );
+    ~Demogorgon() override = default;
 
     void executar() override;
     void desenhar() override;

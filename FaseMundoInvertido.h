@@ -11,6 +11,7 @@ protected:
 
 public:
     FaseMundoInvertido(bool carregando = false);
+    ~FaseMundoInvertido() override = default;
 };
 
 #endif

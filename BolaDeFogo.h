@@ -14,6 +14,7 @@ public:
                int danoProjetil = 5,
                const sf::Color& cor = sf::Color::Magenta,
                float velY = 0.f);
+    ~BolaDeFogo() override = default;
 
     void executar() override;
     void desenhar() override;

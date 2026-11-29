@@ -10,6 +10,7 @@ private:
 
     GerenciadorGrafico();    // Construtor declarado na se��o privada para impedir que inst�ncias externas criem objetos novos
 public:
+    ~GerenciadorGrafico() = default;
     static GerenciadorGrafico* getInstancia(); // Fornece o ponto de acesso global a uma �nica inst�ncia do gestor gr�fico
     sf::RenderWindow& getJanela();             // Retorna a refer�ncia para a janela gr�fica
     bool janelaAberta() const;                 // Verifica se a janela est� aberta

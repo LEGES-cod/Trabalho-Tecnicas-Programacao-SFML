@@ -16,6 +16,7 @@ private:
 
 public:
     explicit Vecna(const sf::Vector2f& posicao, Jogador* pJogador = nullptr);
+    ~Vecna() override = default;
 
     void executar() override;
     void desenhar() override;
