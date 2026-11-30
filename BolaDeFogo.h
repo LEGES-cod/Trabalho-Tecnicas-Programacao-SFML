@@ -2,7 +2,6 @@
 #define BOLADEFOGO_H
 
 #include "Entidade.h"
-#include <ostream>
 
 class BolaDeFogo : public Entidade {
 private:
@@ -25,7 +24,6 @@ public:
     bool getAtivo() const;
     void desativar();
     void salvar() override;
-    void salvar(std::ostream& out) const;
 };
 
 #endif
