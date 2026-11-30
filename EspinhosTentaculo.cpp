@@ -24,6 +24,7 @@ EspinhosTentaculo::EspinhosTentaculo(const sf::Vector2f& posicao)
             float escala = 68.f / static_cast<float>(tam.x);
             sprite.setScale(escala, escala);
             texturaCarregada = true;
+            pFig = &sprite;
         }
     }
 }
@@ -100,7 +101,7 @@ void EspinhosTentaculo::obstacular(Jogador* pJog) {
 void EspinhosTentaculo::desenhar() {
     if (!pGG) return;
 
-    if (texturaCarregada) {
+    if (texturaCarregada && pFig == &sprite) {
         sf::FloatRect limites = getLimites();
         sf::FloatRect img = sprite.getLocalBounds();
 
@@ -111,13 +112,13 @@ void EspinhosTentaculo::desenhar() {
             limites.left + (limites.width - largura) / 2.f,
             limites.top + limites.height - altura + 3.f
         );
-
-        pGG->desenharElemento(sprite);
     }
-    else {
-        pGG->desenharElemento(corpo);
+
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
     }
 }
 
-
-
+void EspinhosTentaculo::salvar() {
+    salvarDataBuffer();
+}

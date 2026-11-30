@@ -24,6 +24,7 @@ Vecna::Vecna(const sf::Vector2f& posicao, Jogador* pJogador)
             float escala = std::min(55.f / tam.x, 65.f / tam.y);
             sprite.setScale(escala, escala);
             texturaCarregada = true;
+            pFig = &sprite;
         }
     }
 }
@@ -74,7 +75,7 @@ void Vecna::executar() {
 void Vecna::desenhar() {
     if (!pGG || !estaVivo()) return;
 
-    if (texturaCarregada) {
+    if (texturaCarregada && pFig == &sprite) {
         sf::FloatRect limites = getLimites();
         sf::FloatRect img = sprite.getLocalBounds();
         float w = img.width * sprite.getScale().x;
@@ -83,9 +84,10 @@ void Vecna::desenhar() {
             limites.left + (limites.width - w) / 2.f,
             limites.top + limites.height - h + 5.f
         );
-        pGG->desenharElemento(sprite);
-    } else {
-        pGG->desenharElemento(corpo);
+    }
+
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
     }
 }
 
@@ -93,4 +95,13 @@ bool Vecna::consumirAtaque() {
     if (!ataqueSolicitado) return false;
     ataqueSolicitado = false;
     return true;
+}
+
+void Vecna::salvar() {
+    salvarDataBuffer();
+}
+
+void Vecna::danificar(Jogador* p) {
+    if (!p || !estaVivo()) return;
+    p->receberDano(getDano());
 }

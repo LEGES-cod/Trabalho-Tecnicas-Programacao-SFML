@@ -2,12 +2,15 @@
 #define BOLADEFOGO_H
 
 #include "Entidade.h"
+#include <ostream>
 
 class BolaDeFogo : public Entidade {
 private:
     sf::Vector2f velocidade;
     int dano;
     bool ativo;
+
+    void salvarDataBuffer() override;
 
 public:
     BolaDeFogo(const sf::Vector2f& posicao, float velX,
@@ -21,6 +24,8 @@ public:
     int getDano() const;
     bool getAtivo() const;
     void desativar();
+    void salvar() override;
+    void salvar(std::ostream& out) const;
 };
 
 #endif

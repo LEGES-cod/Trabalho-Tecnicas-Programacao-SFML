@@ -1,5 +1,5 @@
-
 #include "Jogador.h"
+#include "Inimigo.h"
 #include <iostream>
 #include <algorithm>
 
@@ -30,16 +30,19 @@ void Jogador::setPersonagem(int indice) {
     personagemCarregado =
         texturaPersonagem.loadFromFile(arquivos[indice]);
 
-    if (personagemCarregado) {
+   if (personagemCarregado) {
         texturaPersonagem.setSmooth(false);
         spritePersonagem.setTexture(texturaPersonagem);
+        pFig = &spritePersonagem;
+    } else {
+        pFig = &corpo;
     }
 }
 
 void Jogador::desenhar() {
     if (!pGG) return;
 
-    if (personagemCarregado) {
+    if (personagemCarregado && pFig == &spritePersonagem) {
         sf::FloatRect limites = getLimites();
         sf::FloatRect imagem = spritePersonagem.getLocalBounds();
 
@@ -61,12 +64,14 @@ void Jogador::desenhar() {
                 limites.top + limites.height - altura + 7.f
             );
 
-            pGG->desenharElemento(spritePersonagem);
+            pGG->desenharElemento(*pFig);
             return;
         }
     }
 
-    pGG->desenharElemento(corpo);
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
+    }
 }
 
 void Jogador::pular() {
@@ -193,4 +198,19 @@ void Jogador::adicionarPontos(int p) {
 
 int Jogador::getPontos() const {
     return pontos;
+}
+
+void Jogador::colidir(Inimigo* pIn) {
+    if (!pIn || !pIn->estaVivo()) return;
+
+    sf::FloatRect rectJogador = getLimites();
+    sf::FloatRect rectInimigo = pIn->getLimites();
+
+    if (!rectJogador.intersects(rectInimigo)) return;
+
+    pIn->danificar(this);
+}
+
+void Jogador::salvar() {
+    salvarDataBuffer();
 }

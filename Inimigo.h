@@ -30,6 +30,10 @@ public:
 
     void receberDano(int quantidade);
     bool estaVivo() const { return vivo; }
+
+    void salvarDataBuffer() override;
+    virtual void danificar(Jogador* p) = 0;
+    virtual void salvar() = 0;
 };
 
 #endif

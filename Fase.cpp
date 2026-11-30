@@ -15,6 +15,7 @@ Fase::Fase(const std::string& caminhoFundo, const sf::Color& corChao)
 
     if (texturaFundo.loadFromFile(caminhoFundo)) {
         spriteFundo.setTexture(texturaFundo);
+        pFig = &spriteFundo;
     }
 
     fonteHUDCarregada = fonteHUD.loadFromFile("arial.ttf");
@@ -216,6 +217,7 @@ void Fase::executar() {
     }
 
     gColisoes.executar();
+    criarProjeteis();
 
     if (pJog1) {
         for (size_t i = 0; i < inimigos.size(); i++) {
@@ -275,7 +277,14 @@ void Fase::desenhar() {
         spriteFundo.setScale(escalaX, escalaY);
     }
 
-    pGG->desenharElemento(spriteFundo);
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
+    }
+    for (size_t i = 0; i < projeteis.size(); ++i) {
+        if (projeteis[i] && projeteis[i]->getAtivo()) {
+            projeteis[i]->desenhar();
+        }
+    }
 }
 
 void Fase::desenharHUD() {
@@ -360,12 +369,16 @@ void Fase::salvar(std::ostream& out) const {
     for (Inimigo* ini : inimigos) {
         if (!ini || !ini->estaVivo()) continue;
 
-        std::string tipo = "DEMODOG";
-        if (dynamic_cast<Vecna*>(ini)) tipo = "VECNA";
-        else if (dynamic_cast<Demogorgon*>(ini)) tipo = "DEMOGORGON";
-
-        out << tipo << " " << ini->getPosicao().x << " " << ini->getPosicao().y << " "
-            << ini->getVidas() << "\n";
+        if (Demodog* dog = dynamic_cast<Demodog*>(ini)) {
+            dog->salvar(out);
+        }
+        else if (Demogorgon* demo = dynamic_cast<Demogorgon*>(ini)) {
+            demo->salvar(out);
+        }
+        else if (Vecna* vec = dynamic_cast<Vecna*>(ini)) {
+            out << "VECNA " << vec->getPosicao().x << " " << vec->getPosicao().y << " "
+                << vec->getVidas() << "\n";
+        }
     }
 }
 
@@ -425,16 +438,148 @@ void Fase::carregar(std::istream& in, int p1, bool coop) {
                 novoIni = new Vecna(sf::Vector2f(ix, iy), pJog1);
             }
             else if (tipo == "DEMOGORGON") {
-                novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
+                float vel = 50.f, tDisp = 1.8f;
+                int danoIni = 1, tam = 60, dispSol = 0;
+                if (in >> vel >> danoIni >> tam >> tDisp >> dispSol) {
+                    novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
+                }
+                else {
+                    novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
+                }
             }
             else {
-                novoIni = new Demodog(sf::Vector2f(ix, iy), pJog1);
+                float limEsq = ix - 100.f, limDir = ix + 100.f, raio = 180.f, velAtq = 200.f;
+                int danoIni = 1, dir = 1;
+                if (in >> danoIni >> limEsq >> limDir >> dir >> raio >> velAtq) {
+                    auto* dog = new Demodog(sf::Vector2f(ix, iy), pJog1);
+                    if (dir == 0) {
+                        dog->inverterDirecao();
+                    }
+                    novoIni = dog;
+                }
+                else {
+                    novoIni = new Demodog(sf::Vector2f(ix, iy), pJog1);
+                }
             }
 
             if (novoIni) {
                 novoIni->setVidas(vidasIni);
                 adicionarInimigo(novoIni);
             }
+        }
+    }
+}
+
+void Fase::criarCenario() {
+    adicionarChao(new Chao(
+        sf::Vector2f(0.f, 535.f),
+        sf::Vector2f(800.f, 65.f),
+        corChao
+    ));
+}
+
+void Fase::criarPlataformas() {
+    int qtdPlataformas = 7 + (std::rand() % 3);
+    sf::Vector2f posPlat[8] = {
+        sf::Vector2f(95.f,  445.f),
+        sf::Vector2f(430.f, 445.f),
+        sf::Vector2f(25.f,  355.f),
+        sf::Vector2f(255.f, 355.f),
+        sf::Vector2f(620.f, 355.f),
+        sf::Vector2f(135.f, 265.f),
+        sf::Vector2f(455.f, 265.f),
+        sf::Vector2f(275.f, 165.f)
+    };
+    sf::Vector2f tamPlat[8] = {
+        sf::Vector2f(155.f, 16.f),
+        sf::Vector2f(195.f, 16.f),
+        sf::Vector2f(145.f, 16.f),
+        sf::Vector2f(180.f, 16.f),
+        sf::Vector2f(155.f, 16.f),
+        sf::Vector2f(160.f, 16.f),
+        sf::Vector2f(185.f, 16.f),
+        sf::Vector2f(170.f, 16.f)
+    };
+
+    for (int i = 0; i < qtdPlataformas; i++) {
+        adicionarObstaculo(new PlataformaEstatica(posPlat[i], tamPlat[i]));
+    }
+}
+
+void Fase::criarInimigosFaceis() {
+    int qtd = 3 + (std::rand() % 2);
+    sf::Vector2f posDog[4] = {
+        sf::Vector2f(350.f, 480.f),
+        sf::Vector2f(660.f, 480.f),
+        sf::Vector2f(450.f, 390.f),
+        sf::Vector2f(270.f, 300.f)
+    };
+    for (int i = 0; i < qtd; i++) {
+        adicionarInimigo(new Demodog(posDog[i], pJog1));
+    }
+}
+
+void Fase::criarInimigosMedios() {
+    sf::Vector2f posDemo[3] = {
+        sf::Vector2f(65.f,  295.f),
+        sf::Vector2f(675.f, 295.f),
+        sf::Vector2f(190.f, 205.f)
+    };
+    for (int i = 0; i < 3; i++) {
+        adicionarInimigo(new Demogorgon(posDemo[i], pJog1));
+    }
+}
+
+void Fase::criarInimigosDificeis() {
+    sf::Vector2f posVecna[3] = {
+        sf::Vector2f(65.f,  285.f),
+        sf::Vector2f(675.f, 285.f),
+        sf::Vector2f(215.f, 195.f)
+    };
+    for (int i = 0; i < 3; i++) {
+        adicionarInimigo(new Vecna(posVecna[i], pJog1));
+    }
+}
+void Fase::criarProjeteis() {
+    for (size_t i = 0; i < inimigos.size(); ++i) {
+        Inimigo* inimigo = inimigos[i];
+        if (!inimigo || !inimigo->estaVivo()) continue;
+
+        Demogorgon* demo = dynamic_cast<Demogorgon*>(inimigo);
+        if (demo && demo->consumirDisparo()) {
+            sf::Vector2f pos = demo->getPosicao();
+            float direcaoX = 1.f;
+
+            Jogador* alvo = getJogadorMaisProximo(pos);
+            if (alvo && alvo->getPosicao().x < pos.x) {
+                direcaoX = -1.f;
+            }
+
+            BolaDeFogo* bola = new BolaDeFogo(
+                sf::Vector2f(pos.x + (direcaoX > 0.f ? 42.f : -18.f), pos.y + 18.f),
+                direcaoX * 320.f,
+                demo->getDano(),
+                sf::Color::Magenta
+            );
+            static_cast<Ente*>(bola)->setGG(pGG);
+            projeteis.push_back(bola);
+        }
+    }
+
+    for (size_t i = 0; i < projeteis.size(); ) {
+        BolaDeFogo* bola = projeteis[i];
+        if (!bola) {
+            projeteis.erase(projeteis.begin() + i);
+            continue;
+        }
+
+        bola->executar();
+
+        if (!bola->getAtivo()) {
+            delete bola;
+            projeteis.erase(projeteis.begin() + i);
+        } else {
+            ++i;
         }
     }
 }

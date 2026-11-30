@@ -23,6 +23,8 @@ public:
     void inverterDirecao() override { indoDireita = !indoDireita; }
     bool consumirAtaque();
     int getDano() const override { return (dano * nivel_maldade) + forca; }
+    void salvar() override;
+    void danificar(Jogador* p) override;
 };
 
 #endif

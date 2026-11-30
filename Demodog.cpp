@@ -1,6 +1,7 @@
 #include "Demodog.h"
 #include "Jogador.h"
 #include <cmath>
+#include <ostream>
 
 Demodog::Demodog(const sf::Vector2f& posicao, Jogador* pJogador)
     : Inimigo(posicao, sf::Color(80, 40, 20), pJogador, 1),
@@ -24,21 +25,28 @@ Demodog::Demodog(const sf::Vector2f& posicao, Jogador* pJogador)
             60.f / tamanho.x,
             60.f / tamanho.y
         );
+
+        pFig = &sprite;
     }
 }
 
 void Demodog::desenhar() {
     if (pGG && estaVivo()) {
-        sf::FloatRect limites = getLimites();
-        sf::FloatRect imagem = sprite.getLocalBounds();
-        float largura = imagem.width * sprite.getScale().x;
-        float altura = imagem.height * sprite.getScale().y;
+        if (pFig == &sprite) {
+            sf::FloatRect limites = getLimites();
+            sf::FloatRect imagem = sprite.getLocalBounds();
+            float largura = imagem.width * sprite.getScale().x;
+            float altura = imagem.height * sprite.getScale().y;
 
-        sprite.setPosition(
-            limites.left + (limites.width - largura) / 2.f,
-            limites.top + limites.height - altura + 11.f
-        );
-        pGG->desenharElemento(sprite);
+            sprite.setPosition(
+                limites.left + (limites.width - largura) / 2.f,
+                limites.top + limites.height - altura + 11.f
+            );
+        }
+
+        if (pFig) {
+            pGG->desenharElemento(*pFig);
+        }
     }
 }
 
@@ -75,4 +83,45 @@ void Demodog::executar() {
         }
     }
     aplicarGravidade(deltaTime);
+}
+
+void Demodog::danificar(Jogador* p) {
+    if (p && estaVivo()) {
+        p->receberDano(getDano());
+    }
+}
+void Demodog::salvarDataBuffer() {
+    sf::Vector2f pos = getPosicao();
+    x = static_cast<int>(pos.x);
+    y = static_cast<int>(pos.y);
+
+    buffer.str("");
+    buffer.clear();
+    buffer << "DEMODOG "
+           << pos.x << " " << pos.y << " "
+           << vidas << " "
+           << dano << " "
+           << limiteEsquerdo << " "
+           << limiteDireito << " "
+           << (indoDireita ? 1 : 0) << " "
+           << raioVisao << " "
+           << velocidadeAtaque;
+}
+
+void Demodog::salvar() {
+    salvarDataBuffer();
+}
+
+void Demodog::salvar(std::ostream& out) const {
+    sf::Vector2f pos = getPosicao();
+
+    out << "DEMODOG "
+        << pos.x << " " << pos.y << " "
+        << vidas << " "
+        << dano << " "
+        << limiteEsquerdo << " "
+        << limiteDireito << " "
+        << (indoDireita ? 1 : 0) << " "
+        << raioVisao << " "
+        << velocidadeAtaque << "\n";
 }

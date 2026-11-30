@@ -4,6 +4,8 @@
 #include "Personagem.h"
 #include <SFML/Graphics.hpp>
 
+class Inimigo;
+
 class Jogador : public Personagem {
 private:
     int idJogador;
@@ -55,6 +57,8 @@ public:
     float getDirecao() const {
         return direcao;
     }
+    void colidir(Inimigo* pIn);
+    void salvar() override;
 };
 
 #endif

@@ -6,8 +6,12 @@
 #include <utility>
 #include <vector>
 
+class Jogo;
+
 class Menu : public Ente {
 private:
+    Jogo* pJog;
+
     int opcaoSelecionada;
     bool ativo;
     bool sairSolicitado;
@@ -58,6 +62,7 @@ private:
 
 public:
     Menu();
+    ~Menu() override = default;
 
     void executar() override;
     void desenhar() override;

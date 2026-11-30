@@ -18,6 +18,7 @@ public:
 
     float getLargura() const { return largura; }
     float getAltura() const { return altura; }
+    void salvar() override;
 };
 
 #endif

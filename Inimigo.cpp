@@ -37,3 +37,18 @@ void Inimigo::receberDano(int quantidade) {
         vivo = false;
     }
 }
+
+void Inimigo::salvarDataBuffer() {
+    sf::Vector2f pos = getPosicao();
+    x = static_cast<int>(pos.x);
+    y = static_cast<int>(pos.y);
+
+    buffer.str("");
+    buffer.clear();
+    buffer << "INIMIGO "
+           << pos.x << " " << pos.y << " "
+           << vidas << " "
+           << dano << " "
+           << nivel_maldade << " "
+           << (vivo ? 1 : 0);
+}

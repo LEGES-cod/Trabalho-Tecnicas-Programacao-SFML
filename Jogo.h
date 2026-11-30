@@ -8,10 +8,14 @@
 #include "FaseHawkins.h"
 #include "FaseMundoInvertido.h"
 
+class Jogador;
+
 class Jogo {
 private:
     GerenciadorGrafico* pGG;
     Menu menu;
+    Jogador* pJog1;
+    Jogador* pJog2;
     Fase* faseAtual;
     bool segundaFase;
 

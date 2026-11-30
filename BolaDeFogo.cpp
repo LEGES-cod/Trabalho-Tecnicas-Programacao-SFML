@@ -40,3 +40,27 @@ void BolaDeFogo::desenhar() {
         Entidade::desenhar();
     }
 }
+
+void BolaDeFogo::salvarDataBuffer() {
+    sf::Vector2f posicao = getPosicao();
+    x = static_cast<int>(posicao.x);
+    y = static_cast<int>(posicao.y);
+
+    buffer.str("");
+    buffer.clear();
+    buffer << "BOLAF " << posicao.x << " " << posicao.y << " "
+           << velocidade.x << " " << velocidadeY << " "
+           << dano << " " << (ativo ? 1 : 0);
+}
+
+void BolaDeFogo::salvar() {
+    salvarDataBuffer();
+}
+
+void BolaDeFogo::salvar(std::ostream& out) const {
+    sf::Vector2f posicao = getPosicao();
+
+    out << "BOLAF " << posicao.x << " " << posicao.y << " "
+        << velocidade.x << " " << velocidadeY << " "
+        << dano << " " << (ativo ? 1 : 0) << "\n";
+}

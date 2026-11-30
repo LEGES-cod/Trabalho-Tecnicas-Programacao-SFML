@@ -18,4 +18,5 @@ public:
     void executar() override;
     void obstacular(Jogador* pJog) override;
     void desenhar() override;
+    void salvar() override;
 };

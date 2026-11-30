@@ -3,6 +3,8 @@
 
 Jogo::Jogo()
     : pGG(GerenciadorGrafico::getInstancia()),
+      pJog1(nullptr),
+      pJog2(nullptr),
       faseAtual(nullptr),
       segundaFase(false),
       digitandoNome(false),
@@ -49,7 +51,10 @@ Jogo::Jogo()
 }
 
 Jogo::~Jogo() {
+    pJog1 = nullptr;
+    pJog2 = nullptr;
     delete faseAtual;
+    faseAtual = nullptr;
 }
 
 void Jogo::configurarBotao(int indice, const std::string& texto, float y) {
@@ -126,7 +131,10 @@ bool Jogo::carregarJogo() {
         return false;
     }
 
+    pJog1 = nullptr;
+    pJog2 = nullptr;
     delete faseAtual;
+    faseAtual = nullptr;
     if (numFase == 2) {
         faseAtual = new FaseMundoInvertido(true);
         segundaFase = true;
@@ -137,6 +145,8 @@ bool Jogo::carregarJogo() {
     }
 
     faseAtual->carregar(arquivo, p1, coop == 1);
+    pJog1 = faseAtual->getJogador1();
+    pJog2 = faseAtual->getJogador2();
     arquivo.close();
     return true;
 }
@@ -230,6 +240,8 @@ void Jogo::executar() {
                         if (menu.isDoisJogadores()) {
                             faseAtual->ativarSegundoJogador(1 - p1);
                         }
+                        pJog1 = faseAtual->getJogador1();
+                        pJog2 = faseAtual->getJogador2();
                     }
                     else if (opcaoGameOver == 2) {
                         gameOver = false;
@@ -302,6 +314,8 @@ void Jogo::executar() {
                         salvarJogo();
                     }
                     else if (opcaoPausa == 3) {
+                        pJog1 = nullptr;
+                        pJog2 = nullptr;
                         delete faseAtual;
                         faseAtual = nullptr;
                         pausado = false;
@@ -349,6 +363,8 @@ void Jogo::executar() {
                 if (menu.isDoisJogadores()) {
                     faseAtual->ativarSegundoJogador(1 - p1);
                 }
+                pJog1 = faseAtual->getJogador1();
+                pJog2 = faseAtual->getJogador2();
             }
         }
         else if (faseAtual != nullptr) {
@@ -363,6 +379,8 @@ void Jogo::executar() {
                 if (faseAtual->jogadorMorreu()) {
                     pontuacaoFinal = faseAtual->getPontosJogador();
 
+                    pJog1 = nullptr;
+                    pJog2 = nullptr;
                     delete faseAtual;
                     faseAtual = nullptr;
 
@@ -378,6 +396,8 @@ void Jogo::executar() {
                 }
                 else if (faseAtual->terminou() && !segundaFase) {
                     int pontosAcumulados = faseAtual->getPontosJogador();
+                    pJog1 = nullptr;
+                    pJog2 = nullptr;
                     delete faseAtual;
                     faseAtual = new FaseMundoInvertido();
 
@@ -387,11 +407,15 @@ void Jogo::executar() {
                         faseAtual->ativarSegundoJogador(1 - p1);
                     }
                     faseAtual->setPontosJogador(pontosAcumulados);
+                    pJog1 = faseAtual->getJogador1();
+                    pJog2 = faseAtual->getJogador2();
                     segundaFase = true;
                 }
                 else if (faseAtual->terminou() && segundaFase) {
                     pontuacaoFinal = faseAtual->getPontosJogador();
 
+                    pJog1 = nullptr;
+                    pJog2 = nullptr;
                     delete faseAtual;
                     faseAtual = nullptr;
 

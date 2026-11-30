@@ -1,10 +1,12 @@
 #include "Menu.h"
+#include "Jogo.h"
 #include <algorithm>
 #include <fstream>
 #include <sstream>
 
 Menu::Menu()
     : Ente(),
+      pJog(nullptr),
       opcaoSelecionada(1),
       ativo(true),
       sairSolicitado(false),
@@ -27,8 +29,8 @@ Menu::Menu()
             800.f / texturaFundo.getSize().x,
             600.f / texturaFundo.getSize().y
         );
+        pFig = &fundoMenu;
     }
-
     fonteCarregada = fonte.loadFromFile("arial.ttf");
 
     const char* rotulos[5] = {
@@ -304,8 +306,8 @@ void Menu::executar() {
 void Menu::desenhar() {
     if (!pGG) return;
 
-    if (fundoCarregado) {
-        pGG->desenharElemento(fundoMenu);
+   if (fundoCarregado && pFig) {
+        pGG->desenharElemento(*pFig);
     }
 
     if (vendoRanking) {

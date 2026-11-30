@@ -96,3 +96,6 @@ void PlataformaEstatica::obstacular(Jogador* pJog) {
         ));
     }
 }
+void PlataformaEstatica::salvar() {
+    salvarDataBuffer();
+}

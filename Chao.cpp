@@ -2,7 +2,7 @@
 
 Chao::Chao(const sf::Vector2f& posicao, const sf::Vector2f& tamanho,
            const sf::Color& cor)
-    : Entidade(posicao, tamanho, cor) {}
+    : Entidade(posicao, tamanho, cor), tamanhoChao(tamanho) {}
 
 void Chao::executar() {}
 
@@ -17,4 +17,8 @@ void Chao::colidir(Jogador* pJog) {
         (rectJogador.top + rectJogador.height - pJog->getVelocidadeY() * deltaTime) <= rectChao.top + 10.f) {
         pJog->aterrar(rectChao.top - rectJogador.height);
     }
+}
+
+void Chao::salvar() {
+    salvarDataBuffer();
 }

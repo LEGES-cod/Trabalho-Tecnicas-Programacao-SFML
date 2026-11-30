@@ -1,6 +1,7 @@
 #include "Demogorgon.h"
 #include "Jogador.h"
 #include <algorithm>
+#include <ostream>
 
 Demogorgon::Demogorgon(
     const sf::Vector2f& posicao,
@@ -17,7 +18,7 @@ Demogorgon::Demogorgon(
     velocidade = 50.f;
     dano = 1;
 
-    if (textura.loadFromFile("demogorgon.png")) {
+   if (textura.loadFromFile("demogorgon.png")) {
         textura.setSmooth(false);
         sprite.setTexture(textura);
         sf::Vector2u tamTex = textura.getSize();
@@ -29,6 +30,7 @@ Demogorgon::Demogorgon(
             );
             sprite.setScale(escala, escala);
             texturaCarregada = true;
+            pFig = &sprite;
         }
     }
 }
@@ -39,6 +41,8 @@ void Demogorgon::executar() {
     float deltaTime = pGG->getDeltaTime();
 
     if (pJog) {
+        mover();
+
         tempoDisparo -= deltaTime;
 
         if (tempoDisparo <= 0.f) {
@@ -51,7 +55,7 @@ void Demogorgon::executar() {
 }
 
 void Demogorgon::mover() {
-    if (!pJog || !estaVivo()) return;
+    if (!pJog || !estaVivo() || !pGG) return;
 
     float deltaTime = pGG->getDeltaTime();
 
@@ -65,13 +69,18 @@ void Demogorgon::mover() {
         posicaoDemogorgon.x -= velocidade * deltaTime;
     }
 
+    float largura = corpo.getGlobalBounds().width;
+    if (posicaoDemogorgon.x < 0.f) posicaoDemogorgon.x = 0.f;
+    if (posicaoDemogorgon.x + largura > 800.f) posicaoDemogorgon.x = 800.f - largura;
+
     corpo.setPosition(posicaoDemogorgon);
 }
+
 
 void Demogorgon::desenhar() {
     if (!pGG || !estaVivo()) return;
 
-    if (texturaCarregada) {
+    if (texturaCarregada && pFig == &sprite) {
         sf::FloatRect limites = getLimites();
         sf::FloatRect imagem = sprite.getLocalBounds();
 
@@ -82,11 +91,10 @@ void Demogorgon::desenhar() {
             limites.left + (limites.width - largura) / 2.f,
             limites.top + limites.height - altura + 5.f
         );
-
-        pGG->desenharElemento(sprite);
     }
-    else {
-        pGG->desenharElemento(corpo);
+
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
     }
 }
 
@@ -95,4 +103,43 @@ bool Demogorgon::consumirDisparo() {
 
     disparoSolicitado = false;
     return true;
+}
+
+void Demogorgon::salvarDataBuffer() {
+    sf::Vector2f pos = getPosicao();
+    x = static_cast<int>(pos.x);
+    y = static_cast<int>(pos.y);
+
+    buffer.str("");
+    buffer.clear();
+    buffer << "DEMOGORGON "
+           << pos.x << " " << pos.y << " "
+           << vidas << " "
+           << velocidade << " "
+           << dano << " "
+           << tamanho << " "
+           << tempoDisparo << " "
+           << (disparoSolicitado ? 1 : 0);
+}
+
+void Demogorgon::salvar() {
+    salvarDataBuffer();
+}
+
+void Demogorgon::salvar(std::ostream& out) const {
+    sf::Vector2f pos = getPosicao();
+
+    out << "DEMOGORGON "
+        << pos.x << " " << pos.y << " "
+        << vidas << " "
+        << velocidade << " "
+        << dano << " "
+        << tamanho << " "
+        << tempoDisparo << " "
+        << (disparoSolicitado ? 1 : 0) << "\n";
+}
+
+void Demogorgon::danificar(Jogador* p) {
+    if (!p || !estaVivo()) return;
+    p->receberDano(getDano());
 }

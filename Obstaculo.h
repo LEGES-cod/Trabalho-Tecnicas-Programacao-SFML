@@ -4,6 +4,8 @@
 #include "Entidade.h"
 #include "Jogador.h"
 
+class Jogador;
+
 class Obstaculo : public Entidade {
 protected:
     bool danoso;
@@ -16,6 +18,9 @@ public:
     void executar() override;
     virtual void obstacular(Jogador* pJog) = 0;
     virtual bool podeColidir() const { return true; }
+
+    void salvarDataBuffer() override;
+    virtual void salvar() = 0;
 };
 
 #endif

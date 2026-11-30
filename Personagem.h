@@ -16,5 +16,9 @@ public:
     void setVidas(int v) { vidas = v; }
     void perderVida();
     void mover(float dx, float dy);
+
+    void salvarDataBuffer() override;
+    void executar() override = 0;
+    virtual void salvar() = 0;
 };
 #endif

@@ -5,40 +5,30 @@
 #include "PlataformaEstatica.h"
 #include <cstdlib>
 
-FaseMundoInvertido::FaseMundoInvertido(bool carregando) : Fase("mundo_invertido.png", sf::Color(65, 20, 25)) {
+FaseMundoInvertido::FaseMundoInvertido(bool carregando)
+    : Fase("mundo_invertido.png", sf::Color(65, 20, 25)),
+      maxVecna(3) {
     exigirDerrotaInimigos = true;
 
     inicializar();
 
     if (carregando) return;
 
-    int qtdPlataformas = 6 + (std::rand() % 3);
-    sf::Vector2f posPlat[8] = {
-        sf::Vector2f(95.f,  445.f),
-        sf::Vector2f(430.f, 445.f),
-        sf::Vector2f(25.f,  355.f),
-        sf::Vector2f(255.f, 355.f),
-        sf::Vector2f(620.f, 355.f),
-        sf::Vector2f(135.f, 265.f),
-        sf::Vector2f(455.f, 265.f),
-        sf::Vector2f(275.f, 165.f)
-    };
-    sf::Vector2f tamPlat[8] = {
-        sf::Vector2f(155.f, 16.f),
-        sf::Vector2f(195.f, 16.f),
-        sf::Vector2f(145.f, 16.f),
-        sf::Vector2f(180.f, 16.f),
-        sf::Vector2f(155.f, 16.f),
-        sf::Vector2f(160.f, 16.f),
-        sf::Vector2f(185.f, 16.f),
-        sf::Vector2f(170.f, 16.f)
-    };
+    criarPlataformas();
+    criarObstaculo();
+    criarInimigos();
+    criarBolaDeFogo();
+}
 
-    for (int i = 0; i < qtdPlataformas; i++) {
-        adicionarObstaculo(new PlataformaEstatica(posPlat[i], tamPlat[i]));
-    }
+void FaseMundoInvertido::criarBolaDeFogo() {
+    // Ponto central para inicializar ou atualizar os projeteis da fase
+}
 
+void FaseMundoInvertido::criarObstaculo() {
     criarEspinhosTentaculo();
+}
+
+void FaseMundoInvertido::criarInimigos() {
     criarDemodog();
     criarVecna();
 }
@@ -57,13 +47,12 @@ void FaseMundoInvertido::criarDemodog() {
 }
 
 void FaseMundoInvertido::criarVecna() {
-    int qtd = 3;
     sf::Vector2f posVecna[3] = {
         sf::Vector2f(65.f,  285.f),
         sf::Vector2f(675.f, 285.f),
         sf::Vector2f(215.f, 195.f)
     };
-    for (int i = 0; i < qtd; i++) {
+    for (int i = 0; i < maxVecna && i < 3; i++) {
         adicionarInimigo(new Vecna(posVecna[i], pJog1));
     }
 }

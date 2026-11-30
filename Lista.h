@@ -5,13 +5,13 @@ template <class TL>
 class Lista { // Declara a classe template de lista simplesmente encadeada
 public:
     template <class TE>
-    class Elemento { // Declara a classe interna que representa cada n� da lista
+    class Elemento { // Declara a classe interna que representa cada nó da lista
     private:
-        Elemento<TE>* pProx; // Ponteiro para o pr�ximo elemento
-        TE* pInfo;           // Ponteiro para a informa��o armazenada
+        Elemento<TE>* pProx; // Ponteiro para o próximo elemento
+        TE* pInfo;           // Ponteiro para a informação armazenada
 
     public:
-        Elemento() : pProx(nullptr), pInfo(nullptr) {} // Construtor padr�o
+        Elemento() : pProx(nullptr), pInfo(nullptr) {} // Construtor padrão
         ~Elemento() {
             pProx = nullptr;
             pInfo = nullptr;
@@ -22,17 +22,31 @@ public:
 
         void setInfo(TE* p) { pInfo = p; }
         TE* getInfo() const { return pInfo; }
+
+        void incluir(TE* p) {
+            if (!p) return;
+
+            if (pInfo == nullptr) {
+                pInfo = p;
+                return;
+            }
+
+            Elemento<TE>* novo = new Elemento<TE>();
+            novo->setInfo(p);
+            novo->setProx(pProx);
+            pProx = novo;
+        }
     };
 
 private:
-    Elemento<TL>* pPrimeiro; // Ponteiro para o primeiro n� da lista
-    Elemento<TL>* pUltimo;   // Ponteiro para o �ltimo n� da lista
+    Elemento<TL>* pPrimeiro; // Ponteiro para o primeiro nó da lista
+    Elemento<TL>* pUltimo;   // Ponteiro para o último nó da lista
     int tamanho;             // Quantidade de elementos na lista
 
 public:
-    Lista() : pPrimeiro(nullptr), pUltimo(nullptr), tamanho(0) {} // Construtor padr�o
+    Lista() : pPrimeiro(nullptr), pUltimo(nullptr), tamanho(0) {} // Construtor padrão
 
-    ~Lista() { // Destrutor que limpa os n�s da lista
+    ~Lista() { // Destrutor que limpa os nós da lista
         limpar();
     }
 
@@ -52,7 +66,7 @@ public:
         tamanho++;
     }
 
-    void remover(TL* pInfo) { // Remove um elemento espec�fico da lista
+    void remover(TL* pInfo) { // Remove um elemento específico da lista
         if (!pInfo || !pPrimeiro) return;
 
         Elemento<TL>* atual = pPrimeiro;
@@ -77,7 +91,7 @@ public:
         tamanho--;
     }
 
-    void limpar() { // Desaloca todos os n�s (Elementos) da lista
+    void limpar() { // Desaloca todos os nós (Elementos) da lista
         Elemento<TL>* atual = pPrimeiro;
         while (atual != nullptr) {
             Elemento<TL>* aux = atual;

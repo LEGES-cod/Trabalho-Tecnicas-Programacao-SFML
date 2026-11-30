@@ -13,6 +13,7 @@
 #include "Inimigo.h"
 #include "Obstaculo.h"
 #include "Chao.h"
+#include "BolaDeFogo.h"
 
 class Fase : public Ente {
 protected:
@@ -26,6 +27,7 @@ protected:
     std::vector<Inimigo*> inimigos;
     std::vector<bool> inimigoPontuado;
     std::vector<Obstaculo*> obstaculos;
+    std::vector<BolaDeFogo*> projeteis;
     bool exigirDerrotaInimigos;
 
     sf::Color corChao;
@@ -43,6 +45,15 @@ protected:
     void desenharHUD();
     Jogador* getJogadorMaisProximo(sf::Vector2f origem) const;
 
+    virtual void criarInimigosFaceis();
+    virtual void criarInimigosMedios();
+    virtual void criarInimigosDificeis();
+    virtual void criarPlataformas();
+    virtual void criarInimigos() = 0;
+    virtual void criarObstaculo() = 0;
+    virtual void criarCenario();
+    virtual void criarProjeteis();
+
 public:
     Fase(const std::string& caminhoFundo, const sf::Color& corChao);
     virtual ~Fase();
@@ -54,11 +65,16 @@ public:
     void setPersonagem(int indice);
     void ativarSegundoJogador(int indicePersonagem);
 
+    Jogador* getJogador1() const { return pJog1; }
+    Jogador* getJogador2() const { return pJog2; }
+
     int getPontosJogador() const;
     void setPontosJogador(int pontos);
 
     void salvar(std::ostream& out) const;
     void carregar(std::istream& in, int p1, bool coop);
+
+
 };
 
 #endif

@@ -5,50 +5,40 @@
 #include "PlataformaEstatica.h"
 #include <cstdlib>
 
-FaseHawkins::FaseHawkins(bool carregando) : Fase("hawkins.png", sf::Color(40, 50, 35)) {
+FaseHawkins::FaseHawkins(bool carregando)
+    : Fase("hawkins.png", sf::Color(40, 50, 35)),
+      maxDemogorgon(4) {
     exigirDerrotaInimigos = true;
 
     inicializar();
 
     if (carregando) return;
 
-    int qtdPlataformas = 6 + (std::rand() % 3);
-    sf::Vector2f posPlat[8] = {
-        sf::Vector2f(95.f,  445.f),
-        sf::Vector2f(430.f, 445.f),
-        sf::Vector2f(25.f,  355.f),
-        sf::Vector2f(255.f, 355.f),
-        sf::Vector2f(620.f, 355.f),
-        sf::Vector2f(135.f, 265.f),
-        sf::Vector2f(455.f, 265.f),
-        sf::Vector2f(275.f, 165.f)
-    };
-    sf::Vector2f tamPlat[8] = {
-        sf::Vector2f(155.f, 16.f),
-        sf::Vector2f(195.f, 16.f),
-        sf::Vector2f(145.f, 16.f),
-        sf::Vector2f(180.f, 16.f),
-        sf::Vector2f(155.f, 16.f),
-        sf::Vector2f(160.f, 16.f),
-        sf::Vector2f(185.f, 16.f),
-        sf::Vector2f(170.f, 16.f)
-    };
+    criarPlataformas();
+    criarObstaculo();
+    criarInimigos();
+    criarBolaDeFogo();
+}
 
-    for (int i = 0; i < qtdPlataformas; i++) {
-        adicionarObstaculo(new PlataformaEstatica(posPlat[i], tamPlat[i]));
-    }
+void FaseHawkins::criarBolaDeFogo() {
+    // Ponto central para inicializar ou atualizar os projeteis de Hawkins
+}
 
+void FaseHawkins::criarObstaculo() {
     criarTroncosCaidos();
+}
+
+void FaseHawkins::criarInimigos() {
     criarDemodog();
 
-    int qtdDemogorgons = (qtdPlataformas >= 7) ? 4 : 3;
+    int qtdDemogorgons = (obstaculos.size() >= 7) ? maxDemogorgon : (maxDemogorgon - 1);
     sf::Vector2f posDemo[4] = {
         sf::Vector2f(65.f,  295.f),
         sf::Vector2f(675.f, 295.f),
         sf::Vector2f(190.f, 205.f),
         sf::Vector2f(520.f, 205.f)
     };
-    for (int i = 0; i < qtdDemogorgons; i++) {
+    for (int i = 0; i < qtdDemogorgons && i < maxDemogorgon; i++) {
         adicionarInimigo(new Demogorgon(posDemo[i], pJog1));
     }
 }

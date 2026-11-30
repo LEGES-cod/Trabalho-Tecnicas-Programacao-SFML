@@ -4,6 +4,7 @@
 
 class TroncoCaido : public Obstaculo {
 private:
+    float largura;
     sf::Texture textura;
     sf::Sprite sprite;
     bool texturaCarregada;
@@ -19,4 +20,5 @@ public:
     void executar() override;
     void obstacular(Jogador* pJog) override;
     void desenhar() override;
+    void salvar() override;
 };

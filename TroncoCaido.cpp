@@ -9,6 +9,7 @@ TroncoCaido::TroncoCaido(const sf::Vector2f& posicao)
         sf::Color(110, 65, 25),
         false
       ),
+      largura(65.f),
       texturaCarregada(false),
       invisivel(false),
       tempoInvisivel(0.f) {
@@ -23,6 +24,7 @@ TroncoCaido::TroncoCaido(const sf::Vector2f& posicao)
             float escala = 75.f / static_cast<float>(tam.x);
             sprite.setScale(escala, escala);
             texturaCarregada = true;
+            pFig = &sprite;
         }
     }
 }
@@ -90,22 +92,25 @@ void TroncoCaido::obstacular(Jogador* pJog) {
 void TroncoCaido::desenhar() {
     if (!pGG || invisivel) return;
 
-    if (texturaCarregada) {
+    if (texturaCarregada && pFig == &sprite) {
         sf::FloatRect limites = getLimites();
         sf::FloatRect img = sprite.getLocalBounds();
 
-        float largura = img.width * sprite.getScale().x;
+        float larguraSprite = img.width * sprite.getScale().x;
         float altura = img.height * sprite.getScale().y;
 
         // +12.f compensa a margem transparente inferior do novo tronco.png
         sprite.setPosition(
-            limites.left + (limites.width - largura) / 2.f,
+            limites.left + (largura - larguraSprite) / 2.f,
             limites.top + limites.height - altura + 12.f
         );
+    }
 
-        pGG->desenharElemento(sprite);
+    if (pFig) {
+        pGG->desenharElemento(*pFig);
     }
-    else {
-        pGG->desenharElemento(corpo);
-    }
+}
+
+void TroncoCaido::salvar() {
+    salvarDataBuffer();
 }
