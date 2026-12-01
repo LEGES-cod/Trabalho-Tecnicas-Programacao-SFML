@@ -97,6 +97,24 @@ bool Vecna::consumirAtaque() {
     return true;
 }
 
+void Vecna::salvarDataBuffer() {
+    sf::Vector2f pos = getPosicao();
+    x = static_cast<int>(pos.x);
+    y = static_cast<int>(pos.y);
+
+    buffer.str("");
+    buffer.clear();
+    buffer << "VECNA "
+           << pos.x << " " << pos.y << " "
+           << vidas << " "
+           << velocidade << " "
+           << dano << " "
+           << forca << " "
+           << tempoAtaque << " "
+           << (ataqueSolicitado ? 1 : 0) << " "
+           << (indoDireita ? 1 : 0);
+}
+
 void Vecna::salvar() {
     salvarDataBuffer();
 }

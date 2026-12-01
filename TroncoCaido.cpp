@@ -43,7 +43,7 @@ void TroncoCaido::executar() {
     else {
         if (std::rand() % 1000 == 0) {
             invisivel = true;
-            tempoInvisivel = 3.0f;
+            tempoInvisivel = 5.0f;
         }
     }
 }

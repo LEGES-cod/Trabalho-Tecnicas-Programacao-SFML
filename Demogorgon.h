@@ -3,7 +3,6 @@
 
 #include "Inimigo.h"
 #include <SFML/Graphics.hpp>
-#include <ostream>
 
 class Demogorgon : public Inimigo {
 private:
@@ -28,10 +27,9 @@ public:
     void desenhar() override;
     bool consumirDisparo();
     void salvar() override;
-    void salvar(std::ostream& out) const;
 
     void mover();
-    void danificar(Jogador* p) override;
+    void danificar(Jogador* pJog) override;
 };
 
 #endif

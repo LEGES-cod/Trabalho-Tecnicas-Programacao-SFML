@@ -2,7 +2,6 @@
 #define DEMODOG_H
 
 #include "Inimigo.h"
-#include <ostream>
 
 class Jogador;
 
@@ -26,9 +25,8 @@ public:
     void executar() override;
     void desenhar() override;
     void inverterDirecao() override;
-    void danificar(Jogador* p);
+    void danificar(Jogador* pJog) override;
     void salvar() override;
-    void salvar(std::ostream& out) const;
 };
 
 #endif

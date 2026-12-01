@@ -6,7 +6,7 @@
 
 Menu::Menu()
     : Ente(),
-      pJog(nullptr),
+      pJogo(nullptr),
       opcaoSelecionada(1),
       ativo(true),
       sairSolicitado(false),

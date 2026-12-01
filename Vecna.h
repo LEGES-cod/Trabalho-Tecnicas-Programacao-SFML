@@ -14,6 +14,8 @@ private:
     sf::Sprite sprite;
     bool texturaCarregada;
 
+    void salvarDataBuffer() override;
+
 public:
     explicit Vecna(const sf::Vector2f& posicao, Jogador* pJogador = nullptr);
     ~Vecna() override = default;
@@ -24,7 +26,7 @@ public:
     bool consumirAtaque();
     int getDano() const override { return (dano * nivel_maldade) + forca; }
     void salvar() override;
-    void danificar(Jogador* p) override;
+    void danificar(Jogador* pJog) override;
 };
 
 #endif

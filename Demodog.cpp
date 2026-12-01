@@ -1,7 +1,6 @@
 #include "Demodog.h"
 #include "Jogador.h"
 #include <cmath>
-#include <ostream>
 
 Demodog::Demodog(const sf::Vector2f& posicao, Jogador* pJogador)
     : Inimigo(posicao, sf::Color(80, 40, 20), pJogador, 1),
@@ -90,6 +89,7 @@ void Demodog::danificar(Jogador* p) {
         p->receberDano(getDano());
     }
 }
+
 void Demodog::salvarDataBuffer() {
     sf::Vector2f pos = getPosicao();
     x = static_cast<int>(pos.x);
@@ -110,18 +110,4 @@ void Demodog::salvarDataBuffer() {
 
 void Demodog::salvar() {
     salvarDataBuffer();
-}
-
-void Demodog::salvar(std::ostream& out) const {
-    sf::Vector2f pos = getPosicao();
-
-    out << "DEMODOG "
-        << pos.x << " " << pos.y << " "
-        << vidas << " "
-        << dano << " "
-        << limiteEsquerdo << " "
-        << limiteDireito << " "
-        << (indoDireita ? 1 : 0) << " "
-        << raioVisao << " "
-        << velocidadeAtaque << "\n";
 }

@@ -32,7 +32,7 @@ public:
     bool estaVivo() const { return vivo; }
 
     void salvarDataBuffer() override;
-    virtual void danificar(Jogador* p) = 0;
+    virtual void danificar(Jogador* pJog) = 0;
     virtual void salvar() = 0;
 };
 

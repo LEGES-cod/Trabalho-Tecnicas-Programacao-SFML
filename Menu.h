@@ -10,7 +10,7 @@ class Jogo;
 
 class Menu : public Ente {
 private:
-    Jogo* pJog;
+    Jogo* pJogo;
 
     int opcaoSelecionada;
     bool ativo;

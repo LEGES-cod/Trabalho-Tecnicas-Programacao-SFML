@@ -217,7 +217,7 @@ void Fase::executar() {
     }
 
     gColisoes.executar();
-    criarProjeteis();
+    criarBolaDeFogo();
 
     if (pJog1) {
         for (size_t i = 0; i < inimigos.size(); i++) {
@@ -360,7 +360,7 @@ void Fase::salvar(std::ostream& out) const {
         }
     }
 
-    int vivos = 0;
+int vivos = 0;
     for (Inimigo* ini : inimigos) {
         if (ini && ini->estaVivo()) vivos++;
     }
@@ -370,18 +370,22 @@ void Fase::salvar(std::ostream& out) const {
         if (!ini || !ini->estaVivo()) continue;
 
         if (Demodog* dog = dynamic_cast<Demodog*>(ini)) {
-            dog->salvar(out);
+            dog->salvar();
+            out << "DEMODOG " << dog->getPosicao().x << " " << dog->getPosicao().y << " "
+                << dog->getVidas() << "\n";
         }
         else if (Demogorgon* demo = dynamic_cast<Demogorgon*>(ini)) {
-            demo->salvar(out);
+            demo->salvar();
+            out << "DEMOGORGON " << demo->getPosicao().x << " " << demo->getPosicao().y << " "
+                << demo->getVidas() << "\n";
         }
         else if (Vecna* vec = dynamic_cast<Vecna*>(ini)) {
+            vec->salvar();
             out << "VECNA " << vec->getPosicao().x << " " << vec->getPosicao().y << " "
                 << vec->getVidas() << "\n";
         }
     }
 }
-
 void Fase::carregar(std::istream& in, int p1, bool coop) {
     float x1 = 50.f, y1 = 400.f;
     int vidas1 = 10, pontos1 = 0;
@@ -438,32 +442,17 @@ void Fase::carregar(std::istream& in, int p1, bool coop) {
                 novoIni = new Vecna(sf::Vector2f(ix, iy), pJog1);
             }
             else if (tipo == "DEMOGORGON") {
-                float vel = 50.f, tDisp = 1.8f;
-                int danoIni = 1, tam = 60, dispSol = 0;
-                if (in >> vel >> danoIni >> tam >> tDisp >> dispSol) {
-                    novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
-                }
-                else {
-                    novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
-                }
+                novoIni = new Demogorgon(sf::Vector2f(ix, iy), pJog1);
             }
-            else {
-                float limEsq = ix - 100.f, limDir = ix + 100.f, raio = 180.f, velAtq = 200.f;
-                int danoIni = 1, dir = 1;
-                if (in >> danoIni >> limEsq >> limDir >> dir >> raio >> velAtq) {
-                    auto* dog = new Demodog(sf::Vector2f(ix, iy), pJog1);
-                    if (dir == 0) {
-                        dog->inverterDirecao();
-                    }
-                    novoIni = dog;
-                }
-                else {
-                    novoIni = new Demodog(sf::Vector2f(ix, iy), pJog1);
-                }
+            else if (tipo == "DEMODOG") {
+                novoIni = new Demodog(sf::Vector2f(ix, iy), pJog1);
             }
 
             if (novoIni) {
                 novoIni->setVidas(vidasIni);
+                if (pGG) {
+                    novoIni->setGG(pGG);
+                }
                 adicionarInimigo(novoIni);
             }
         }
@@ -506,7 +495,7 @@ void Fase::criarPlataformas() {
     }
 }
 
-void Fase::criarInimigosFaceis() {
+void Fase::criarDemodog() {
     int qtd = 3 + (std::rand() % 2);
     sf::Vector2f posDog[4] = {
         sf::Vector2f(350.f, 480.f),
@@ -519,7 +508,7 @@ void Fase::criarInimigosFaceis() {
     }
 }
 
-void Fase::criarInimigosMedios() {
+void Fase::criarDemogorgon() {
     sf::Vector2f posDemo[3] = {
         sf::Vector2f(65.f,  295.f),
         sf::Vector2f(675.f, 295.f),
@@ -530,7 +519,7 @@ void Fase::criarInimigosMedios() {
     }
 }
 
-void Fase::criarInimigosDificeis() {
+void Fase::criarVecna() {
     sf::Vector2f posVecna[3] = {
         sf::Vector2f(65.f,  285.f),
         sf::Vector2f(675.f, 285.f),
@@ -540,7 +529,7 @@ void Fase::criarInimigosDificeis() {
         adicionarInimigo(new Vecna(posVecna[i], pJog1));
     }
 }
-void Fase::criarProjeteis() {
+void Fase::criarBolaDeFogo() {
     for (size_t i = 0; i < inimigos.size(); ++i) {
         Inimigo* inimigo = inimigos[i];
         if (!inimigo || !inimigo->estaVivo()) continue;

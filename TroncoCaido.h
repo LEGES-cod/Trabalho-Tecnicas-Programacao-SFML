@@ -4,9 +4,9 @@
 
 class TroncoCaido : public Obstaculo {
 private:
-    float largura;
     sf::Texture textura;
     sf::Sprite sprite;
+    float largura;
     bool texturaCarregada;
     bool invisivel;
     float tempoInvisivel;

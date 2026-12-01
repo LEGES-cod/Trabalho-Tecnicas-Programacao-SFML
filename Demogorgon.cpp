@@ -1,7 +1,6 @@
 #include "Demogorgon.h"
 #include "Jogador.h"
 #include <algorithm>
-#include <ostream>
 
 Demogorgon::Demogorgon(
     const sf::Vector2f& posicao,
@@ -18,7 +17,7 @@ Demogorgon::Demogorgon(
     velocidade = 50.f;
     dano = 1;
 
-   if (textura.loadFromFile("demogorgon.png")) {
+    if (textura.loadFromFile("demogorgon.png")) {
         textura.setSmooth(false);
         sprite.setTexture(textura);
         sf::Vector2u tamTex = textura.getSize();
@@ -76,7 +75,6 @@ void Demogorgon::mover() {
     corpo.setPosition(posicaoDemogorgon);
 }
 
-
 void Demogorgon::desenhar() {
     if (!pGG || !estaVivo()) return;
 
@@ -124,19 +122,6 @@ void Demogorgon::salvarDataBuffer() {
 
 void Demogorgon::salvar() {
     salvarDataBuffer();
-}
-
-void Demogorgon::salvar(std::ostream& out) const {
-    sf::Vector2f pos = getPosicao();
-
-    out << "DEMOGORGON "
-        << pos.x << " " << pos.y << " "
-        << vidas << " "
-        << velocidade << " "
-        << dano << " "
-        << tamanho << " "
-        << tempoDisparo << " "
-        << (disparoSolicitado ? 1 : 0) << "\n";
 }
 
 void Demogorgon::danificar(Jogador* p) {

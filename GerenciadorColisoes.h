@@ -13,7 +13,6 @@
 
 class GerenciadorColisoes {
 private:
-    void tratarColisoesInimgsChao();
     std::vector<Inimigo*> LIs;
     std::list<Obstaculo*> LOs;
     std::list<Chao*> LCs;
@@ -33,6 +32,7 @@ private:
     void tratarColisoesProjeteisInimgs();
     void tratarColisoesProjeteisObstacs();
     void tratarColisoesInimgsObstacs();
+    void tratarColisoesInimgsChao();
 
 public:
     GerenciadorColisoes();

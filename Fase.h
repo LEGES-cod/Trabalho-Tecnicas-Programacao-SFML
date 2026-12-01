@@ -45,14 +45,14 @@ protected:
     void desenharHUD();
     Jogador* getJogadorMaisProximo(sf::Vector2f origem) const;
 
-    virtual void criarInimigosFaceis();
-    virtual void criarInimigosMedios();
-    virtual void criarInimigosDificeis();
+    virtual void criarDemodog();
+    virtual void criarDemogorgon();
+    virtual void criarVecna();
     virtual void criarPlataformas();
     virtual void criarInimigos() = 0;
     virtual void criarObstaculo() = 0;
     virtual void criarCenario();
-    virtual void criarProjeteis();
+    virtual void criarBolaDeFogo();
 
 public:
     Fase(const std::string& caminhoFundo, const sf::Color& corChao);
